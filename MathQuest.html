@@ -1,0 +1,2006 @@
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MathQuest — Belajar Matematika Interaktif</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.css">
+<style>
+* { -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+/* ===== Animations ===== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes rainbow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.4); } 50% { box-shadow: 0 0 40px rgba(99,102,241,0.8); } }
+@keyframes slideRight { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes timer-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+.animate-fade { animation: fadeIn 0.5s ease; }
+.animate-pop { animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.animate-bounce { animation: bounce 2s ease-in-out infinite; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-shake { animation: shake 0.4s; }
+.animate-glow { animation: glow 2s ease-in-out infinite; }
+.animate-slide { animation: slideRight 0.4s ease; }
+.animate-timer { animation: timer-pulse 1s ease-in-out infinite; }
+
+/* ===== Screen System ===== */
+.screen { display: none; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+.container { max-width: 960px; margin: 0 auto; }
+
+/* ===== Splash ===== */
+.splash {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  background-size: 200% 200%;
+  animation: rainbow 8s ease infinite;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.splash::before, .splash::after {
+  content: ''; position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+}
+.splash::before { width: 350px; height: 350px; top: -120px; left: -120px; }
+.splash::after { width: 450px; height: 450px; bottom: -180px; right: -180px; }
+.splash-card {
+  background: white;
+  border-radius: 32px;
+  padding: 32px 24px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 1;
+}
+.splash-emoji {
+  font-size: 80px;
+  animation: bounce 2s ease-in-out infinite;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+.splash-title {
+  font-size: 38px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+.splash-subtitle {
+  font-size: 15px;
+  color: #64748b;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+.splash-info {
+  background: linear-gradient(135deg, #eef2ff, #fce7f3);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+.splash-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 0;
+}
+.splash-row + .splash-row { border-top: 1px dashed rgba(0,0,0,0.1); }
+.splash-row .emoji { font-size: 28px; }
+.splash-row .label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.splash-row .value { font-size: 16px; color: #1e293b; font-weight: 800; }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 24px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.15); }
+.btn-secondary { background: white; color: #6366f1; border: 3px solid #e0e7ff; }
+.btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.btn-pink { background: linear-gradient(135deg, #ec4899, #f43f5e); color: white; }
+.btn-amber { background: linear-gradient(135deg, #f59e0b, #f97316); color: white; }
+.btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+.btn-block { width: 100%; }
+.btn-lg { padding: 18px 32px; font-size: 17px; }
+.btn-sm { padding: 10px 16px; font-size: 13px; }
+
+/* ===== Header ===== */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.header-logo.sd { background: linear-gradient(135deg, #10b981, #059669); }
+.header-logo.smp { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.header-logo.sma { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+.header-logo.default { background: linear-gradient(135deg, #6366f1, #ec4899); }
+.header-title { font-size: 18px; font-weight: 800; color: #1e293b; }
+.header-sub { font-size: 11px; color: #64748b; font-weight: 600; }
+.header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.xp-badge {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex; align-items: center; gap: 5px;
+  box-shadow: 0 3px 10px rgba(245,158,11,0.3);
+}
+.level-badge {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: white;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(139,92,246,0.3);
+}
+.back-btn {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: white;
+  border: 2px solid #e0e7ff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.back-btn:hover { background: #eef2ff; }
+
+/* ===== Jenjang Cards ===== */
+.jenjang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.jenjang-card {
+  background: white;
+  border-radius: 24px;
+  padding: 28px 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  border: 3px solid transparent;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.jenjang-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+.jenjang-card.sd { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+.jenjang-card.smp { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+.jenjang-card.sma { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+.jenjang-emoji { font-size: 64px; margin-bottom: 12px; display: block; animation: float 3s ease-in-out infinite; }
+.jenjang-name { font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+.jenjang-desc { font-size: 13px; color: #475569; font-weight: 600; }
+
+/* ===== Materi Cards ===== */
+.materi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.materi-card {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+  border: 3px solid transparent;
+}
+.materi-card:hover { transform: translateY(-4px); border-color: #c7d2fe; }
+.materi-card.selected { border-color: #6366f1; background: linear-gradient(135deg, #eef2ff, #faf5ff); }
+.materi-emoji { font-size: 44px; margin-bottom: 10px; display: block; }
+.materi-name { font-size: 16px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+.materi-desc { font-size: 12px; color: #64748b; font-weight: 600; }
+
+/* ===== Settings ===== */
+.settings-card {
+  background: white;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.settings-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.option-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+}
+.option-btn {
+  padding: 14px 10px;
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  font-family: inherit;
+}
+.option-btn:hover { border-color: #c7d2fe; }
+.option-btn.selected {
+  border-color: #6366f1;
+  background: linear-gradient(135deg, #eef2ff, #faf5ff);
+}
+.option-btn .icon { font-size: 24px; margin-bottom: 4px; display: block; }
+.option-btn .label { font-size: 13px; font-weight: 700; color: #1e293b; }
+.option-btn .sub { font-size: 10px; color: #64748b; font-weight: 600; margin-top: 2px; }
+
+/* ===== Quiz ===== */
+.quiz-top {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.timer-box {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+  min-width: 100px;
+  justify-content: center;
+}
+.timer-box.warning { background: linear-gradient(135deg, #f59e0b, #d97706); animation: timer-pulse 1s ease-in-out infinite; }
+.timer-box.danger { background: linear-gradient(135deg, #dc2626, #991b1b); animation: timer-pulse 0.5s ease-in-out infinite; }
+.streak-box {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex; align-items: center; gap: 6px;
+  box-shadow: 0 4px 15px rgba(245,158,11,0.3);
+}
+
+.progress-wrap {
+  background: white;
+  border-radius: 20px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+.progress-info {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.progress-info .num { color: #6366f1; }
+.progress-bar {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.question-card {
+  background: white;
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.question-number {
+  display: inline-block;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.question-type-badge {
+  display: inline-block;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+.question-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+.question-illustration {
+  text-align: center;
+  font-size: 56px;
+  margin-bottom: 14px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.options {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.option {
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+}
+.option:hover:not(:disabled) { border-color: #c7d2fe; background: #eef2ff; transform: translateX(4px); }
+.option .letter {
+  width: 36px; height: 36px;
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  color: #6366f1;
+  flex-shrink: 0;
+}
+.option.selected { border-color: #6366f1; background: #eef2ff; }
+.option.selected .letter { background: #6366f1; color: white; border-color: #6366f1; }
+.option.correct { border-color: #10b981; background: #d1fae5; animation: pop 0.4s; }
+.option.correct .letter { background: #10b981; color: white; border-color: #10b981; }
+.option.wrong { border-color: #ef4444; background: #fee2e2; animation: shake 0.4s; }
+.option.wrong .letter { background: #ef4444; color: white; border-color: #ef4444; }
+.option:disabled { cursor: default; }
+
+/* Numeric input */
+.numeric-input-wrap {
+  display: flex; gap: 10px; align-items: center;
+}
+.numeric-input {
+  flex: 1;
+  padding: 14px 18px;
+  border: 3px solid #e2e8f0;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  font-family: inherit;
+  outline: none;
+  transition: all 0.15s;
+}
+.numeric-input:focus { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
+.numeric-input.correct { border-color: #10b981; background: #d1fae5; }
+.numeric-input.wrong { border-color: #ef4444; background: #fee2e2; }
+
+/* Feedback */
+.feedback {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  display: none;
+  animation: fadeIn 0.3s;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-left: 5px solid #10b981; color: #065f46; }
+.feedback.wrong { background: linear-gradient(135deg, #fee2e2, #fecaca); border-left: 5px solid #ef4444; color: #991b1b; }
+.feedback .title { font-weight: 800; font-size: 16px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+/* Step-by-step */
+.steps-box {
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 12px;
+  border: 1px dashed rgba(0,0,0,0.1);
+}
+.steps-title {
+  font-weight: 800;
+  font-size: 13px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+  color: #1e293b;
+}
+.step-item {
+  display: flex; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(0,0,0,0.08);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  background: #6366f1;
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+.step-text { flex: 1; color: #1e293b; }
+.step-text strong { color: #6366f1; }
+
+/* ===== Result ===== */
+.result-card {
+  background: white;
+  border-radius: 28px;
+  padding: 34px 24px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.result-emoji {
+  font-size: 84px;
+  margin-bottom: 14px;
+  display: inline-block;
+  animation: bounce 2s ease-in-out infinite;
+}
+.result-title {
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.result-subtitle { font-size: 14px; color: #64748b; font-weight: 600; margin-bottom: 22px; }
+.result-score {
+  display: inline-block;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: 18px 36px;
+  border-radius: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 6px 20px rgba(245,158,11,0.3);
+}
+.result-score .big { font-size: 44px; font-weight: 800; line-height: 1; }
+.result-score .label { font-size: 12px; font-weight: 700; margin-top: 4px; }
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.result-stat {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 14px 8px;
+}
+.result-stat .num { font-size: 22px; font-weight: 800; }
+.result-stat .lbl { font-size: 11px; color: #64748b; font-weight: 700; }
+.result-stat.correct .num { color: #10b981; }
+.result-stat.wrong .num { color: #ef4444; }
+.result-stat.xp .num { color: #f59e0b; }
+.result-stat.time .num { color: #3b82f6; }
+.result-stat.streak .num { color: #ec4899; }
+
+/* Review */
+.review-card {
+  background: white;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  border-left: 5px solid;
+}
+.review-card.correct { border-left-color: #10b981; }
+.review-card.wrong { border-left-color: #ef4444; }
+.review-card.timeout { border-left-color: #f59e0b; }
+.review-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.review-qnum { font-size: 12px; font-weight: 800; color: #6366f1; }
+.review-status { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+.review-status.correct { background: #d1fae5; color: #065f46; }
+.review-status.wrong { background: #fee2e2; color: #991b1b; }
+.review-status.timeout { background: #fef3c7; color: #92400e; }
+.review-question { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1e293b; line-height: 1.5; }
+.review-answers { font-size: 13px; line-height: 1.7; }
+.review-answers .user { color: #ef4444; text-decoration: line-through; }
+.review-answers .correct-ans { color: #10b981; font-weight: 700; }
+
+/* ===== Achievement ===== */
+.achievement-popup {
+  position: fixed;
+  top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-200px);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: 18px 26px;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(245,158,11,0.5);
+  z-index: 1000;
+  display: flex; align-items: center; gap: 14px;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 90%;
+}
+.achievement-popup.show { transform: translateX(-50%) translateY(0); }
+.achievement-popup .emoji { font-size: 40px; animation: bounce 1s ease-in-out infinite; }
+.achievement-popup .text { font-size: 15px; font-weight: 800; }
+.achievement-popup .sub { font-size: 11px; opacity: 0.9; font-weight: 600; }
+
+.confetti {
+  position: fixed;
+  width: 10px; height: 10px;
+  pointer-events: none;
+  z-index: 999;
+  animation: confetti-fall linear forwards;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.badge-item {
+  background: white;
+  border-radius: 16px;
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  position: relative;
+}
+.badge-item.locked { opacity: 0.4; filter: grayscale(1); }
+.badge-item .emoji { font-size: 36px; display: block; margin-bottom: 4px; }
+.badge-item .name { font-size: 11px; font-weight: 800; color: #1e293b; }
+.badge-item .req { font-size: 9px; color: #64748b; font-weight: 600; margin-top: 2px; }
+.badge-item.earned { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+.badge-item.earned::after {
+  content: '✓'; position: absolute;
+  top: 4px; right: 6px;
+  background: #10b981; color: white;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Bonus challenge */
+.bonus-banner {
+  background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
+  color: white;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(245,158,11,0.3);
+  animation: glow 2s ease-in-out infinite;
+}
+.bonus-banner .title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.bonus-banner .sub { font-size: 12px; opacity: 0.95; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  .screen { padding: 14px; }
+  .splash-title { font-size: 30px; }
+  .splash-emoji { font-size: 68px; }
+  .btn { font-size: 14px; padding: 12px 18px; }
+  .btn-lg { font-size: 15px; padding: 14px 22px; }
+  .header-title { font-size: 15px; }
+  .question-text { font-size: 16px; }
+  .quiz-top { grid-template-columns: 1fr auto; }
+  .streak-box { grid-column: 1 / -1; justify-content: center; }
+  .result-stats { grid-template-columns: repeat(2, 1fr); }
+  .jenjang-emoji { font-size: 52px; }
+  .jenjang-name { font-size: 18px; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 min-h-screen">
+
+<!-- ============ SPLASH ============ -->
+<div class="screen active" id="screen-splash">
+  <div class="splash">
+    <div class="splash-card">
+      <div class="splash-emoji">🧮</div>
+      <h1 class="splash-title">MathQuest</h1>
+      <p class="splash-subtitle">Petualangan Matematika Interaktif 🚀</p>
+      <div class="splash-info">
+        <div class="splash-row">
+          <div class="emoji">👨‍🏫</div>
+          <div>
+            <div class="label">Nama Guru</div>
+            <div class="value">Tri Hartono</div>
+          </div>
+        </div>
+        <div class="splash-row">
+          <div class="emoji">🏫</div>
+          <div>
+            <div class="label">Nama Sekolah</div>
+            <div class="value">MERDEKA</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="goToJenjang()">
+        🚀 Mulai Petualangan!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ JENJANG ============ -->
+<div class="screen" id="screen-jenjang">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-logo default">🧮</div>
+        <div>
+          <div class="header-title">MathQuest</div>
+          <div class="header-sub">MERDEKA • Tri Hartono</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="level-badge">🎯 Lv <span id="homeLevel">1</span></div>
+        <div class="xp-badge">⭐ <span id="homeXP">0</span></div>
+      </div>
+    </div>
+
+    <div class="settings-card animate-fade">
+      <div class="settings-title">🎓 Pilih Jenjang Pendidikan</div>
+      <div class="jenjang-grid">
+        <div class="jenjang-card sd" onclick="selectJenjang('sd')">
+          <span class="jenjang-emoji">🌱</span>
+          <div class="jenjang-name">SD</div>
+          <div class="jenjang-desc">Kelas 1 - 6</div>
+        </div>
+        <div class="jenjang-card smp" onclick="selectJenjang('smp')">
+          <span class="jenjang-emoji">🚀</span>
+          <div class="jenjang-name">SMP</div>
+          <div class="jenjang-desc">Kelas 7 - 9</div>
+        </div>
+        <div class="jenjang-card sma" onclick="selectJenjang('sma')">
+          <span class="jenjang-emoji">🏆</span>
+          <div class="jenjang-name">SMA</div>
+          <div class="jenjang-desc">Kelas 10 - 12</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">🏆 Pencapaian Saya</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MATERI ============ -->
+<div class="screen" id="screen-materi">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="goToJenjang()">←</button>
+        <div>
+          <div class="header-title" id="materiJenjangTitle">SD</div>
+          <div class="header-sub">Pilih Materi</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="xp-badge">⭐ <span id="materiXP">0</span></div>
+      </div>
+    </div>
+
+    <div class="settings-card animate-fade">
+      <div class="settings-title">📚 Pilih Materi Pembelajaran</div>
+      <div class="materi-grid" id="materiGrid"></div>
+    </div>
+
+    <button class="btn btn-primary btn-block btn-lg" id="btnLanjutMateri" onclick="goToSettings()" disabled style="opacity:0.5; margin-top:16px">
+      Lanjut Pilih Kesulitan →
+    </button>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="screen" id="screen-settings">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="goToMateri()">←</button>
+        <div>
+          <div class="header-title" id="settingsMateriTitle">Materi</div>
+          <div class="header-sub">Pengaturan Kuis</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="xp-badge">⭐ <span id="settingsXP">0</span></div>
+      </div>
+    </div>
+
+    <div class="settings-card animate-fade">
+      <div class="settings-title">⚡ Tingkat Kesulitan</div>
+      <div class="option-group" id="difficultyGroup">
+        <button class="option-btn selected" data-diff="mudah" onclick="selectDifficulty('mudah', this)">
+          <span class="icon">🌱</span>
+          <div class="label">Mudah</div>
+          <div class="sub">Dasar</div>
+        </button>
+        <button class="option-btn" data-diff="sedang" onclick="selectDifficulty('sedang', this)">
+          <span class="icon">🔥</span>
+          <div class="label">Sedang</div>
+          <div class="sub">Menengah</div>
+        </button>
+        <button class="option-btn" data-diff="sulit" onclick="selectDifficulty('sulit', this)">
+          <span class="icon">💎</span>
+          <div class="label">Sulit</div>
+          <div class="sub">Tantangan</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">📝 Jumlah Soal</div>
+      <div class="option-group" id="countGroup">
+        <button class="option-btn" data-count="10" onclick="selectCount(10, this)">
+          <span class="icon">📄</span>
+          <div class="label">10 Soal</div>
+          <div class="sub">Cepat</div>
+        </button>
+        <button class="option-btn selected" data-count="15" onclick="selectCount(15, this)">
+          <span class="icon">📋</span>
+          <div class="label">15 Soal</div>
+          <div class="sub">Standar</div>
+        </button>
+        <button class="option-btn" data-count="20" onclick="selectCount(20, this)">
+          <span class="icon">📚</span>
+          <div class="label">20 Soal</div>
+          <div class="sub">Latihan</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">⏱️ Durasi per Soal</div>
+      <div class="option-group" id="timeGroup">
+        <button class="option-btn" data-time="30" onclick="selectTime(30, this)">
+          <span class="icon">⚡</span>
+          <div class="label">30 detik</div>
+          <div class="sub">Kilat</div>
+        </button>
+        <button class="option-btn selected" data-time="60" onclick="selectTime(60, this)">
+          <span class="icon">⏰</span>
+          <div class="label">60 detik</div>
+          <div class="sub">Normal</div>
+        </button>
+        <button class="option-btn" data-time="120" onclick="selectTime(120, this)">
+          <span class="icon">🐢</span>
+          <div class="label">120 detik</div>
+          <div class="sub">Santai</div>
+        </button>
+      </div>
+    </div>
+
+    <button class="btn btn-success btn-block btn-lg" onclick="startQuiz()" style="margin-top:8px">
+      🎯 Mulai Kuis!
+    </button>
+  </div>
+</div>
+
+<!-- ============ QUIZ ============ -->
+<div class="screen" id="screen-quiz">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="confirmQuitQuiz()">←</button>
+        <div>
+          <div class="header-title" id="quizTitle">Kuis</div>
+          <div class="header-sub" id="quizSub">Soal 1</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="xp-badge">⭐ <span id="quizXP">0</span></div>
+      </div>
+    </div>
+
+    <div class="quiz-top">
+      <div class="progress-wrap" style="margin:0">
+        <div class="progress-info">
+          <span>Soal <span class="num" id="qNum">1</span>/<span id="qTotal">10</span></span>
+          <span>Skor: <span class="num" id="qScore">0</span></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="timer-box" id="timerBox">
+        <span>⏱️</span>
+        <span id="timerText">60</span>
+      </div>
+      <div class="streak-box" id="streakBox" style="display:none">
+        <span>🔥</span>
+        <span id="streakText">0</span>
+      </div>
+    </div>
+
+    <div id="bonusBanner"></div>
+
+    <div id="quizContent"></div>
+  </div>
+</div>
+
+<!-- ============ RESULT ============ -->
+<div class="screen" id="screen-result">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-logo default">🏆</div>
+        <div>
+          <div class="header-title">Hasil Kuis</div>
+          <div class="header-sub" id="resultSub">Rekap</div>
+        </div>
+      </div>
+    </div>
+    <div id="resultContent"></div>
+  </div>
+</div>
+
+<!-- Achievement Popup -->
+<div class="achievement-popup" id="achievementPopup">
+  <div class="emoji" id="achEmoji">🏆</div>
+  <div>
+    <div class="text" id="achText">Penghargaan Baru!</div>
+    <div class="sub" id="achSub">Selamat!</div>
+  </div>
+</div>
+
+<script>
+// ============ KONFIGURASI ============
+const CONFIG = {
+  guru: 'Tri Hartono',
+  sekolah: 'MERDEKA'
+};
+
+// ============ STATE ============
+let state = {
+  jenjang: null,
+  materi: null,
+  difficulty: 'mudah',
+  questionCount: 15,
+  timePerQuestion: 60,
+  currentQuiz: [],
+  currentQuestion: 0,
+  score: 0,
+  answers: [],
+  xp: parseInt(localStorage.getItem('mq_xp') || '0'),
+  earnedBadges: JSON.parse(localStorage.getItem('mq_badges') || '[]'),
+  totalQuizzes: parseInt(localStorage.getItem('mq_totalQuizzes') || '0'),
+  perfectScores: parseInt(localStorage.getItem('mq_perfect') || '0'),
+  quizAnswered: false,
+  timer: null,
+  timeLeft: 0,
+  streak: 0,
+  maxStreak: 0,
+  totalTime: 0,
+  startTime: 0
+};
+
+// ============ MATERI CONFIG ============
+// Guru dapat mengubah daftar materi di sini
+const MATERI_CONFIG = {
+  sd: [
+    { id: 'addsub', emoji: '➕', name: 'Penjumlahan & Pengurangan', desc: 'Operasi dasar bilangan' },
+    { id: 'muldiv', emoji: '✖️', name: 'Perkalian & Pembagian', desc: 'Operasi perkalian dan pembagian' },
+    { id: 'fraction', emoji: '🔢', name: 'Pecahan & Desimal', desc: 'Konsep pecahan dan desimal' }
+  ],
+  smp: [
+    { id: 'algebra', emoji: '📈', name: 'Persamaan Linear', desc: 'Persamaan & pertidaksamaan' },
+    { id: 'geometry2d', emoji: '📐', name: 'Bangun Datar', desc: 'Luas & keliling bangun datar' },
+    { id: 'geometry3d', emoji: '📦', name: 'Bangun Ruang', desc: 'Volume bangun ruang' }
+  ],
+  sma: [
+    { id: 'pythagoras', emoji: '📏', name: 'Teorema Pythagoras', desc: 'Segitiga siku-siku' },
+    { id: 'quadratic', emoji: '📊', name: 'Persamaan Kuadrat', desc: 'Fungsi kuadrat & akar' },
+    { id: 'trigonometry', emoji: '📐', name: 'Trigonometri', desc: 'Sin, cos, tan' }
+  ]
+};
+
+// ============ BADGES ============
+const BADGES = [
+  { id: 'first_quiz', emoji: '🎯', name: 'Pemula', req: 'Selesaikan 1 kuis', check: s => s.totalQuizzes >= 1 },
+  { id: 'five_quizzes', emoji: '🔥', name: 'Rajin', req: 'Selesaikan 5 kuis', check: s => s.totalQuizzes >= 5 },
+  { id: 'ten_quizzes', emoji: '💎', name: 'Tekun', req: 'Selesaikan 10 kuis', check: s => s.totalQuizzes >= 10 },
+  { id: 'perfect', emoji: '💯', name: 'Sempurna', req: 'Nilai 100%', check: s => s.perfectScores >= 1 },
+  { id: 'xp_100', emoji: '⭐', name: 'Bintang', req: '100 XP', check: s => s.xp >= 100 },
+  { id: 'xp_500', emoji: '🌟', name: 'Super', req: '500 XP', check: s => s.xp >= 500 },
+  { id: 'xp_1000', emoji: '👑', name: 'Master', req: '1000 XP', check: s => s.xp >= 1000 },
+  { id: 'streak_5', emoji: '🔥', name: 'Berturut', req: 'Streak 5 benar', check: s => s.maxStreak >= 5 },
+  { id: 'streak_10', emoji: '⚡', name: 'Kilat', req: 'Streak 10 benar', check: s => s.maxStreak >= 10 }
+];
+
+function getLevel(xp) { return Math.floor(xp / 100) + 1; }
+
+// ============ SOAL GENERATOR ============
+// Setiap generator menghasilkan: { question, type, options (jika PG), answer, steps }
+// Guru dapat mengubah/menambah generator di sini
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeOptions(correct, count = 4) {
+  const opts = new Set([correct]);
+  let attempts = 0;
+  while (opts.size < count && attempts < 50) {
+    let wrong;
+    const offset = randInt(1, Math.max(5, Math.abs(Math.floor(correct * 0.3)) + 3));
+    if (Math.random() > 0.5) wrong = correct + offset;
+    else wrong = correct - offset;
+    if (wrong !== correct) opts.add(wrong);
+    attempts++;
+  }
+  while (opts.size < count) opts.add(correct + opts.size);
+  return shuffle(Array.from(opts));
+}
+
+// ---- SD: Penjumlahan & Pengurangan ----
+function genAddSub(diff) {
+  const ranges = { mudah: [1, 20], sedang: [10, 100], sulit: [50, 999] };
+  const [min, max] = ranges[diff];
+  const a = randInt(min, max);
+  const b = randInt(min, max);
+  const isAdd = Math.random() > 0.5;
+  let x, y, answer, op, opSymbol;
+  if (isAdd) {
+    x = a; y = b; answer = a + b; op = 'add'; opSymbol = '+';
+  } else {
+    x = Math.max(a, b); y = Math.min(a, b); answer = x - y; op = 'sub'; opSymbol = '−';
+  }
+  const question = `Berapakah hasil dari <strong>${x} ${opSymbol} ${y}</strong>?`;
+  const options = makeOptions(answer);
+  const steps = [
+    op === 'add'
+      ? `Tulis kedua bilangan: <strong>${x}</strong> dan <strong>${y}</strong>`
+      : `Tulis kedua bilangan: <strong>${x}</strong> dan <strong>${y}</strong>`,
+    op === 'add'
+      ? `Jumlahkan: <strong>${x} + ${y} = ${answer}</strong>`
+      : `Kurangkan: <strong>${x} − ${y} = ${answer}</strong>`,
+    `Jadi, <strong>${x} ${opSymbol} ${y} = ${answer}</strong>`
+  ];
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SD: Perkalian & Pembagian ----
+function genMulDiv(diff) {
+  const ranges = { mudah: [1, 10], sedang: [2, 12], sulit: [5, 20] };
+  const [min, max] = ranges[diff];
+  const a = randInt(min, max);
+  const b = randInt(min, max);
+  const isMul = Math.random() > 0.4;
+  let question, answer, steps;
+  if (isMul) {
+    answer = a * b;
+    question = `Berapakah hasil dari <strong>${a} × ${b}</strong>?`;
+    steps = [
+      `Tulis perkalian: <strong>${a} × ${b}</strong>`,
+      `Kalikan: <strong>${a} × ${b} = ${answer}</strong>`,
+      `Jadi, <strong>${a} × ${b} = ${answer}</strong>`
+    ];
+  } else {
+    const product = a * b;
+    question = `Berapakah hasil dari <strong>${product} ÷ ${a}</strong>?`;
+    answer = b;
+    steps = [
+      `Tulis pembagian: <strong>${product} ÷ ${a}</strong>`,
+      `Cari bilangan yang jika dikalikan ${a} hasilnya ${product}`,
+      `<strong>${a} × ${b} = ${product}</strong>, maka <strong>${product} ÷ ${a} = ${b}</strong>`
+    ];
+  }
+  const options = makeOptions(answer);
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SD: Pecahan & Desimal ----
+function genFraction(diff) {
+  const denominators = { mudah: [2, 4, 5, 10], sedang: [2, 3, 4, 5, 6, 8, 10], sulit: [2, 3, 4, 5, 6, 8, 10, 20] };
+  const denoms = denominators[diff];
+  const d = denoms[randInt(0, denoms.length - 1)];
+  const n = randInt(1, d - 1);
+  const decimal = Math.round((n / d) * 1000) / 1000;
+  const question = `Ubahlah pecahan <strong>${n}/${d}</strong> menjadi bentuk desimal (bulatkan 2 angka di belakang koma)`;
+  const answer = Math.round(decimal * 100) / 100;
+  const steps = [
+    `Pecahan: <strong>${n}/${d}</strong>`,
+    `Bagi pembilang dengan penyebut: <strong>${n} ÷ ${d} = ${decimal}</strong>`,
+    `Bulatkan 2 angka di belakang koma: <strong>${answer}</strong>`
+  ];
+  return { question, type: 'num', answer, steps, precision: 2 };
+}
+
+// ---- SMP: Persamaan Linear ----
+function genAlgebra(diff) {
+  const ranges = { mudah: [1, 10], sedang: [2, 20], sulit: [5, 30] };
+  const [min, max] = ranges[diff];
+  const x = randInt(min, max);
+  const a = randInt(2, 6);
+  const b = randInt(1, 10);
+  const c = a * x + b;
+  const question = `Tentukan nilai <strong>x</strong> dari persamaan: <strong>${a}x + ${b} = ${c}</strong>`;
+  const answer = x;
+  const steps = [
+    `Persamaan: <strong>${a}x + ${b} = ${c}</strong>`,
+    `Kurangi kedua ruas dengan ${b}: <strong>${a}x = ${c} − ${b} = ${c - b}</strong>`,
+    `Bagi kedua ruas dengan ${a}: <strong>x = ${c - b} ÷ ${a} = ${x}</strong>`,
+    `Jadi, <strong>x = ${x}</strong>`
+  ];
+  const options = makeOptions(answer);
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SMP: Bangun Datar ----
+function genGeometry2D(diff) {
+  const shapes = [
+    { name: 'persegi', emoji: '🟦' },
+    { name: 'persegi panjang', emoji: '🟫' },
+    { name: 'segitiga', emoji: '🔺' },
+    { name: 'lingkaran', emoji: '🔵' }
+  ];
+  const shape = shapes[randInt(0, shapes.length - 1)];
+  let question, answer, steps;
+  const askArea = Math.random() > 0.5;
+  const ranges = { mudah: [2, 10], sedang: [5, 20], sulit: [10, 30] };
+  const [min, max] = ranges[diff];
+
+  if (shape.name === 'persegi') {
+    const s = randInt(min, max);
+    if (askArea) {
+      answer = s * s;
+      question = `Sebuah persegi memiliki sisi <strong>${s} cm</strong>. Berapakah <strong>luas</strong>nya?`;
+      steps = [
+        `Rumus luas persegi: <strong>L = s × s</strong>`,
+        `Substitusi: <strong>L = ${s} × ${s}</strong>`,
+        `Hitung: <strong>L = ${answer} cm²</strong>`
+      ];
+    } else {
+      answer = 4 * s;
+      question = `Sebuah persegi memiliki sisi <strong>${s} cm</strong>. Berapakah <strong>keliling</strong>nya?`;
+      steps = [
+        `Rumus keliling persegi: <strong>K = 4 × s</strong>`,
+        `Substitusi: <strong>K = 4 × ${s}</strong>`,
+        `Hitung: <strong>K = ${answer} cm</strong>`
+      ];
+    }
+  } else if (shape.name === 'persegi panjang') {
+    const p = randInt(min, max);
+    const l = randInt(min, max);
+    if (askArea) {
+      answer = p * l;
+      question = `Persegi panjang memiliki panjang <strong>${p} cm</strong> dan lebar <strong>${l} cm</strong>. Berapakah <strong>luas</strong>nya?`;
+      steps = [
+        `Rumus luas: <strong>L = p × l</strong>`,
+        `Substitusi: <strong>L = ${p} × ${l}</strong>`,
+        `Hitung: <strong>L = ${answer} cm²</strong>`
+      ];
+    } else {
+      answer = 2 * (p + l);
+      question = `Persegi panjang memiliki panjang <strong>${p} cm</strong> dan lebar <strong>${l} cm</strong>. Berapakah <strong>keliling</strong>nya?`;
+      steps = [
+        `Rumus keliling: <strong>K = 2 × (p + l)</strong>`,
+        `Substitusi: <strong>K = 2 × (${p} + ${l}) = 2 × ${p + l}</strong>`,
+        `Hitung: <strong>K = ${answer} cm</strong>`
+      ];
+    }
+  } else if (shape.name === 'segitiga') {
+    const a = randInt(min, max);
+    const t = randInt(min, max);
+    answer = Math.round((a * t) / 2);
+    question = `Segitiga memiliki alas <strong>${a} cm</strong> dan tinggi <strong>${t} cm</strong>. Berapakah <strong>luas</strong>nya?`;
+    steps = [
+      `Rumus luas segitiga: <strong>L = ½ × a × t</strong>`,
+      `Substitusi: <strong>L = ½ × ${a} × ${t}</strong>`,
+      `Hitung: <strong>L = ½ × ${a * t} = ${answer} cm²</strong>`
+    ];
+  } else {
+    const r = randInt(min, max);
+    answer = Math.round(3.14 * r * r * 100) / 100;
+    question = `Lingkaran memiliki jari-jari <strong>${r} cm</strong>. Berapakah <strong>luas</strong>nya? (π = 3,14)`;
+    steps = [
+      `Rumus luas lingkaran: <strong>L = π × r²</strong>`,
+      `Substitusi: <strong>L = 3,14 × ${r}² = 3,14 × ${r * r}</strong>`,
+      `Hitung: <strong>L = ${answer} cm²</strong>`
+    ];
+  }
+  const options = makeOptions(answer);
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SMP: Bangun Ruang ----
+function genGeometry3D(diff) {
+  const shapes = [
+    { name: 'kubus', emoji: '🟦' },
+    { name: 'balok', emoji: '🟫' },
+    { name: 'tabung', emoji: '🥫' },
+    { name: 'bola', emoji: '⚽' }
+  ];
+  const shape = shapes[randInt(0, shapes.length - 1)];
+  let question, answer, steps;
+  const ranges = { mudah: [2, 8], sedang: [3, 12], sulit: [5, 15] };
+  const [min, max] = ranges[diff];
+
+  if (shape.name === 'kubus') {
+    const s = randInt(min, max);
+    answer = s * s * s;
+    question = `Kubus memiliki sisi <strong>${s} cm</strong>. Berapakah <strong>volume</strong>nya?`;
+    steps = [
+      `Rumus volume kubus: <strong>V = s³</strong>`,
+      `Substitusi: <strong>V = ${s}³ = ${s} × ${s} × ${s}</strong>`,
+      `Hitung: <strong>V = ${answer} cm³</strong>`
+    ];
+  } else if (shape.name === 'balok') {
+    const p = randInt(min, max);
+    const l = randInt(min, max);
+    const t = randInt(min, max);
+    answer = p * l * t;
+    question = `Balok memiliki p=<strong>${p} cm</strong>, l=<strong>${l} cm</strong>, t=<strong>${t} cm</strong>. Berapakah <strong>volume</strong>nya?`;
+    steps = [
+      `Rumus volume balok: <strong>V = p × l × t</strong>`,
+      `Substitusi: <strong>V = ${p} × ${l} × ${t}</strong>`,
+      `Hitung: <strong>V = ${answer} cm³</strong>`
+    ];
+  } else if (shape.name === 'tabung') {
+    const r = randInt(min, max);
+    const t = randInt(min, max);
+    answer = Math.round(3.14 * r * r * t * 100) / 100;
+    question = `Tabung memiliki jari-jari <strong>${r} cm</strong> dan tinggi <strong>${t} cm</strong>. Berapakah <strong>volume</strong>nya? (π = 3,14)`;
+    steps = [
+      `Rumus volume tabung: <strong>V = π × r² × t</strong>`,
+      `Substitusi: <strong>V = 3,14 × ${r}² × ${t} = 3,14 × ${r * r} × ${t}</strong>`,
+      `Hitung: <strong>V = ${answer} cm³</strong>`
+    ];
+  } else {
+    const r = randInt(min, max);
+    answer = Math.round((4 / 3) * 3.14 * r * r * r * 100) / 100;
+    question = `Bola memiliki jari-jari <strong>${r} cm</strong>. Berapakah <strong>volume</strong>nya? (π = 3,14)`;
+    steps = [
+      `Rumus volume bola: <strong>V = 4/3 × π × r³</strong>`,
+      `Substitusi: <strong>V = 4/3 × 3,14 × ${r}³ = 4/3 × 3,14 × ${r * r * r}</strong>`,
+      `Hitung: <strong>V = ${answer} cm³</strong>`
+    ];
+  }
+  const options = makeOptions(answer);
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SMA: Pythagoras ----
+function genPythagoras(diff) {
+  // Triple pythagoras umum
+  const triples = [
+    [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [10, 24, 26]
+  ];
+  const ranges = { mudah: 1, sedang: 2, sulit: 3 };
+  const mult = ranges[diff];
+  const triple = triples[randInt(0, triples.length - 1)];
+  const a = triple[0] * mult;
+  const b = triple[1] * mult;
+  const c = triple[2] * mult;
+  const findHyp = Math.random() > 0.5;
+  let question, answer, steps;
+  if (findHyp) {
+    question = `Segitiga siku-siku memiliki sisi a=<strong>${a} cm</strong> dan b=<strong>${b} cm</strong>. Berapakah sisi miring (c)?`;
+    answer = c;
+    steps = [
+      `Teorema Pythagoras: <strong>c² = a² + b²</strong>`,
+      `Substitusi: <strong>c² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}</strong>`,
+      `Akar kuadrat: <strong>c = √${c * c} = ${c} cm</strong>`
+    ];
+  } else {
+    question = `Segitiga siku-siku memiliki sisi miring <strong>${c} cm</strong> dan salah satu sisi <strong>${a} cm</strong>. Berapakah sisi lainnya?`;
+    answer = b;
+    steps = [
+      `Teorema Pythagoras: <strong>c² = a² + b²</strong>`,
+      `Maka: <strong>b² = c² − a² = ${c * c} − ${a * a} = ${b * b}</strong>`,
+      `Akar kuadrat: <strong>b = √${b * b} = ${b} cm</strong>`
+    ];
+  }
+  const options = makeOptions(answer);
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SMA: Persamaan Kuadrat ----
+function genQuadratic(diff) {
+  const ranges = { mudah: [-5, 5], sedang: [-8, 8], sulit: [-10, 10] };
+  const [min, max] = ranges[diff];
+  const r1 = randInt(min, max);
+  let r2 = randInt(min, max);
+  // Pastikan r1 != r2 untuk dua akar berbeda
+  while (r2 === r1) r2 = randInt(min, max);
+  // (x - r1)(x - r2) = x² - (r1+r2)x + r1*r2
+  const b = -(r1 + r2);
+  const c = r1 * r2;
+  const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+  const cStr = c >= 0 ? `+ ${c}` : `− ${Math.abs(c)}`;
+  const question = `Tentukan salah satu akar dari persamaan: <strong>x² ${bStr}x ${cStr} = 0</strong>`;
+  // Jawaban bisa r1 atau r2, kita pilih yang lebih kecil
+  const answer = Math.min(r1, r2);
+  const steps = [
+    `Persamaan: <strong>x² ${bStr}x ${cStr} = 0</strong>`,
+    `Faktorkan: cari dua bilangan yang jumlahnya <strong>${-b}</strong> dan hasil kalinya <strong>${c}</strong>`,
+    `Bilangan tersebut: <strong>${r1}</strong> dan <strong>${r2}</strong>`,
+    `Faktor: <strong>(x − ${r1})(x − ${r2}) = 0</strong>`,
+    `Akar-akar: <strong>x = ${r1}</strong> atau <strong>x = ${r2}</strong>`
+  ];
+  const options = makeOptions(answer);
+  return { question, type: 'mc', options, answer, steps };
+}
+
+// ---- SMA: Trigonometri ----
+function genTrigonometry(diff) {
+  // Sudut istimewa: 0, 30, 45, 60, 90
+  const angles = {
+    mudah: [30, 45, 60],
+    sedang: [0, 30, 45, 60, 90],
+    sulit: [0, 30, 45, 60, 90, 120, 135, 150]
+  };
+  const funcs = ['sin', 'cos', 'tan'];
+  const angle = angles[diff][randInt(0, angles[diff].length - 1)];
+  const func = funcs[randInt(0, funcs.length - 1)];
+  
+  // Nilai trigonometri sudut istimewa
+  const values = {
+    'sin-0': 0, 'sin-30': 0.5, 'sin-45': Math.sqrt(2)/2, 'sin-60': Math.sqrt(3)/2, 'sin-90': 1,
+    'sin-120': Math.sqrt(3)/2, 'sin-135': Math.sqrt(2)/2, 'sin-150': 0.5,
+    'cos-0': 1, 'cos-30': Math.sqrt(3)/2, 'cos-45': Math.sqrt(2)/2, 'cos-60': 0.5, 'cos-90': 0,
+    'cos-120': -0.5, 'cos-135': -Math.sqrt(2)/2, 'cos-150': -Math.sqrt(3)/2,
+    'tan-0': 0, 'tan-30': Math.sqrt(3)/3, 'tan-45': 1, 'tan-60': Math.sqrt(3), 'tan-90': null,
+    'tan-120': -Math.sqrt(3), 'tan-135': -1, 'tan-150': -Math.sqrt(3)/3
+  };
+  
+  const key = `${func}-${angle}`;
+  const value = values[key];
+  
+  // Hindari tan 90 (undefined)
+  if (value === null) return genTrigonometry(diff);
+  
+  // Format jawaban yang bagus
+  let answer, answerStr;
+  const rounded = Math.round(value * 1000) / 1000;
+  
+  // Gunakan bentuk akar untuk nilai yang umum
+  if (func === 'sin' && angle === 30) { answerStr = '1/2'; answer = 0.5; }
+  else if (func === 'sin' && angle === 90) { answerStr = '1'; answer = 1; }
+  else if (func === 'cos' && angle === 0) { answerStr = '1'; answer = 1; }
+  else if (func === 'cos' && angle === 90) { answerStr = '0'; answer = 0; }
+  else if (func === 'tan' && angle === 0) { answerStr = '0'; answer = 0; }
+  else if (func === 'tan' && angle === 45) { answerStr = '1'; answer = 1; }
+  else { answerStr = rounded.toString(); answer = rounded; }
+  
+  const question = `Berapakah nilai <strong>${func} ${angle}°</strong>? (bulatkan 3 desimal jika perlu)`;
+  
+  const steps = [
+    `Identifikasi sudut: <strong>${angle}°</strong> dan fungsi: <strong>${func}</strong>`,
+    `Gunakan nilai sudut istimewa dari tabel trigonometri`,
+    `<strong>${func} ${angle}° = ${answerStr}</strong>`
+  ];
+  
+  // Untuk tipe numerik, gunakan jawaban numerik
+  return { question, type: 'num', answer, steps, precision: 3 };
+}
+
+// ============ GENERATOR DISPATCHER ============
+const GENERATORS = {
+  addsub: genAddSub,
+  muldiv: genMulDiv,
+  fraction: genFraction,
+  algebra: genAlgebra,
+  geometry2d: genGeometry2D,
+  geometry3d: genGeometry3D,
+  pythagoras: genPythagoras,
+  quadratic: genQuadratic,
+  trigonometry: genTrigonometry
+};
+
+function generateQuestions(materiId, difficulty, count) {
+  const gen = GENERATORS[materiId];
+  const questions = [];
+  for (let i = 0; i < count; i++) {
+    // Bonus challenge: soal ke-5 dan ke-10 adalah bonus (lebih sulit)
+    const q = gen(difficulty);
+    q.isBonus = (i === 4 || i === 9) && count >= 10;
+    q.index = i;
+    questions.push(q);
+  }
+  return questions;
+}
+
+// ============ NAVIGATION ============
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goToJenjang() {
+  showScreen('screen-jenjang');
+  updateXPDisplay();
+  renderBadges();
+}
+
+function goToMateri() {
+  showScreen('screen-materi');
+  updateXPDisplay();
+}
+
+function goToSettings() {
+  if (!state.materi) {
+    alert('Pilih materi dulu ya! 📚');
+    return;
+  }
+  showScreen('screen-settings');
+  updateXPDisplay();
+}
+
+function selectJenjang(j) {
+  state.jenjang = j;
+  state.materi = null;
+  const names = { sd: 'SD', smp: 'SMP', sma: 'SMA' };
+  document.getElementById('materiJenjangTitle').textContent = names[j];
+  renderMateriGrid();
+  document.getElementById('btnLanjutMateri').disabled = true;
+  document.getElementById('btnLanjutMateri').style.opacity = '0.5';
+  showScreen('screen-materi');
+}
+
+function renderMateriGrid() {
+  const grid = document.getElementById('materiGrid');
+  const list = MATERI_CONFIG[state.jenjang];
+  grid.innerHTML = list.map(m => `
+    <div class="materi-card" data-materi="${m.id}" onclick="selectMateri('${m.id}', this)">
+      <span class="materi-emoji">${m.emoji}</span>
+      <div class="materi-name">${m.name}</div>
+      <div class="materi-desc">${m.desc}</div>
+    </div>
+  `).join('');
+}
+
+function selectMateri(id, el) {
+  state.materi = id;
+  document.querySelectorAll('.materi-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const btn = document.getElementById('btnLanjutMateri');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function selectDifficulty(diff, el) {
+  state.difficulty = diff;
+  document.querySelectorAll('#difficultyGroup .option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectCount(count, el) {
+  state.questionCount = count;
+  document.querySelectorAll('#countGroup .option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectTime(time, el) {
+  state.timePerQuestion = time;
+  document.querySelectorAll('#timeGroup .option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ============ QUIZ ============
+function startQuiz() {
+  state.currentQuiz = generateQuestions(state.materi, state.difficulty, state.questionCount);
+  state.currentQuestion = 0;
+  state.score = 0;
+  state.answers = [];
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.totalTime = 0;
+  state.startTime = Date.now();
+  
+  const materiList = MATERI_CONFIG[state.jenjang];
+  const materiInfo = materiList.find(m => m.id === state.materi);
+  document.getElementById('quizTitle').textContent = materiInfo.name;
+  document.getElementById('qTotal').textContent = state.questionCount;
+  
+  updateXPDisplay();
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+function renderQuestion() {
+  const q = state.currentQuiz[state.currentQuestion];
+  const num = state.currentQuestion + 1;
+  const total = state.currentQuiz.length;
+  
+  document.getElementById('qNum').textContent = num;
+  document.getElementById('qScore').textContent = state.score;
+  document.getElementById('quizSub').textContent = `Soal ${num} dari ${total}`;
+  document.getElementById('progressFill').style.width = ((num - 1) / total * 100) + '%';
+  
+  state.quizAnswered = false;
+  
+  // Bonus banner
+  const bonusBanner = document.getElementById('bonusBanner');
+  if (q.isBonus) {
+    bonusBanner.innerHTML = `
+      <div class="bonus-banner">
+        <div class="title">⭐ SOAL BONUS ⭐</div>
+        <div class="sub">Jawab benar untuk mendapatkan 2x poin!</div>
+      </div>
+    `;
+  } else {
+    bonusBanner.innerHTML = '';
+  }
+  
+  // Streak
+  const streakBox = document.getElementById('streakBox');
+  if (state.streak >= 2) {
+    streakBox.style.display = 'flex';
+    document.getElementById('streakText').textContent = state.streak + ' streak';
+  } else {
+    streakBox.style.display = 'none';
+  }
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  
+  let optionsHtml = '';
+  if (q.type === 'mc') {
+    optionsHtml = `
+      <div class="options">
+        ${q.options.map((opt, i) => `
+          <button class="option" data-idx="${i}" onclick="answerQuestion(${i})">
+            <span class="letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    const placeholder = q.precision ? `0.${'0'.repeat(q.precision)}` : '0';
+    optionsHtml = `
+      <div class="numeric-input-wrap">
+        <input type="number" step="any" id="numericAnswer" class="numeric-input" placeholder="${placeholder}" onkeypress="if(event.key==='Enter')submitNumeric()">
+        <button class="btn btn-primary" onclick="submitNumeric()">✓</button>
+      </div>
+    `;
+  }
+  
+  document.getElementById('quizContent').innerHTML = `
+    <div class="question-card animate-fade">
+      <div>
+        <span class="question-number">Soal ${num} dari ${total}</span>
+        <span class="question-type-badge">${q.type === 'mc' ? '📝 Pilihan Ganda' : '🔢 Jawaban Angka'}</span>
+        ${q.isBonus ? '<span class="question-type-badge" style="background:#fef3c7;color:#92400e;margin-left:4px">⭐ Bonus</span>' : ''}
+      </div>
+      <div class="question-text" style="margin-top:14px">${q.question}</div>
+      ${optionsHtml}
+      <div class="feedback" id="feedback"></div>
+      <div class="quiz-nav" id="quizNav" style="display:none; margin-top:16px">
+        ${num < total 
+          ? `<button class="btn btn-primary btn-block" onclick="nextQuestion()">Soal Berikutnya →</button>`
+          : `<button class="btn btn-success btn-block" onclick="showResult()">🏆 Lihat Hasil</button>`
+        }
+      </div>
+    </div>
+  `;
+  
+  // Start timer
+  startTimer();
+  
+  if (q.type === 'num') {
+    setTimeout(() => {
+      const input = document.getElementById('numericAnswer');
+      if (input) input.focus();
+    }, 100);
+  }
+}
+
+function startTimer() {
+  if (state.timer) clearInterval(state.timer);
+  state.timeLeft = state.timePerQuestion;
+  updateTimerDisplay();
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const timerText = document.getElementById('timerText');
+  const timerBox = document.getElementById('timerBox');
+  timerText.textContent = state.timeLeft;
+  timerBox.classList.remove('warning', 'danger');
+  if (state.timeLeft <= 5) timerBox.classList.add('danger');
+  else if (state.timeLeft <= 15) timerBox.classList.add('warning');
+}
+
+function handleTimeout() {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  const q = state.currentQuiz[state.currentQuestion];
+  
+  state.answers.push({
+    question: q.question,
+    type: q.type,
+    options: q.options,
+    selected: null,
+    correct: q.answer,
+    isCorrect: false,
+    isTimeout: true,
+    steps: q.steps,
+    isBonus: q.isBonus
+  });
+  
+  state.streak = 0;
+  
+  // Show feedback
+  if (q.type === 'mc') {
+    const options = document.querySelectorAll('.option');
+    options.forEach((opt, i) => {
+      opt.disabled = true;
+      if (q.options[i] == q.answer) opt.classList.add('correct');
+    });
+  } else {
+    const input = document.getElementById('numericAnswer');
+    if (input) {
+      input.disabled = true;
+      input.classList.add('wrong');
+    }
+  }
+  
+  showFeedback(false, q, true);
+  document.getElementById('quizNav').style.display = 'flex';
+}
+
+function answerQuestion(idx) {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  clearInterval(state.timer);
+  
+  const q = state.currentQuiz[state.currentQuestion];
+  const selectedValue = q.options[idx];
+  const isCorrect = selectedValue == q.answer;
+  
+  if (isCorrect) {
+    state.score += q.isBonus ? 2 : 1;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+  } else {
+    state.streak = 0;
+  }
+  
+  state.answers.push({
+    question: q.question,
+    type: q.type,
+    options: q.options,
+    selected: selectedValue,
+    correct: q.answer,
+    isCorrect,
+    isTimeout: false,
+    steps: q.steps,
+    isBonus: q.isBonus
+  });
+  
+  const options = document.querySelectorAll('.option');
+  options.forEach((opt, i) => {
+    opt.disabled = true;
+    if (q.options[i] == q.answer) opt.classList.add('correct');
+    else if (i === idx && !isCorrect) opt.classList.add('wrong');
+  });
+  
+  showFeedback(isCorrect, q, false);
+  document.getElementById('qScore').textContent = state.score;
+  document.getElementById('quizNav').style.display = 'flex';
+}
+
+function submitNumeric() {
+  if (state.quizAnswered) return;
+  const input = document.getElementById('numericAnswer');
+  const value = parseFloat(input.value);
+  if (isNaN(value)) {
+    input.classList.add('animate-shake');
+    setTimeout(() => input.classList.remove('animate-shake'), 400);
+    return;
+  }
+  
+  state.quizAnswered = true;
+  clearInterval(state.timer);
+  
+  const q = state.currentQuiz[state.currentQuestion];
+  const precision = q.precision || 0;
+  const tolerance = Math.pow(10, -precision) / 2;
+  const isCorrect = Math.abs(value - q.answer) <= tolerance;
+  
+  if (isCorrect) {
+    state.score += q.isBonus ? 2 : 1;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    input.classList.add('correct');
+  } else {
+    state.streak = 0;
+    input.classList.add('wrong');
+  }
+  input.disabled = true;
+  
+  state.answers.push({
+    question: q.question,
+    type: q.type,
+    selected: value,
+    correct: q.answer,
+    isCorrect,
+    isTimeout: false,
+    steps: q.steps,
+    isBonus: q.isBonus
+  });
+  
+  showFeedback(isCorrect, q, false);
+  document.getElementById('qScore').textContent = state.score;
+  document.getElementById('quizNav').style.display = 'flex';
+}
+
+function showFeedback(isCorrect, q, isTimeout) {
+  const feedback = document.getElementById('feedback');
+  const stepsHtml = q.steps.map((s, i) => `
+    <div class="step-item">
+      <div class="step-num">${i + 1}</div>
+      <div class="step-text">${s}</div>
+    </div>
+  `).join('');
+  
+  let title, msg;
+  if (isTimeout) {
+    title = '⏰ Waktu Habis!';
+    msg = `Jawaban yang benar: <strong>${q.answer}</strong>`;
+  } else if (isCorrect) {
+    title = q.isBonus ? '🎉 BENAR! Bonus +2 poin!' : '🎉 Benar! Hebat!';
+    msg = 'Jawaban kamu tepat!';
+  } else {
+    title = '😔 Kurang Tepat';
+    msg = `Jawaban yang benar: <strong>${q.answer}</strong>`;
+  }
+  
+  feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+  feedback.innerHTML = `
+    <div class="title">${title}</div>
+    <div>${msg}</div>
+    <div class="steps-box">
+      <div class="steps-title">📖 Langkah Penyelesaian:</div>
+      ${stepsHtml}
+    </div>
+  `;
+}
+
+function nextQuestion() {
+  state.currentQuestion++;
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function confirmQuitQuiz() {
+  if (confirm('Yakin ingin keluar dari kuis? Progress akan hilang.')) {
+    clearInterval(state.timer);
+    goToSettings();
+  }
+}
+
+// ============ RESULT ============
+function showResult() {
+  clearInterval(state.timer);
+  const total = state.currentQuiz.length;
+  const score = state.score;
+  const maxScore = state.currentQuiz.reduce((s, q) => s + (q.isBonus ? 2 : 1), 0);
+  const pct = Math.round((score / maxScore) * 100);
+  const correct = state.answers.filter(a => a.isCorrect).length;
+  const wrong = state.answers.filter(a => !a.isCorrect && !a.isTimeout).length;
+  const timeout = state.answers.filter(a => a.isTimeout).length;
+  const totalTime = Math.round((Date.now() - state.startTime) / 1000);
+  
+  // XP calculation
+  let xpEarned = correct * 10;
+  if (pct === 100) xpEarned += 50;
+  if (state.maxStreak >= 5) xpEarned += 20;
+  if (state.maxStreak >= 10) xpEarned += 50;
+  state.xp += xpEarned;
+  state.totalQuizzes++;
+  if (pct === 100) state.perfectScores++;
+  
+  localStorage.setItem('mq_xp', state.xp);
+  localStorage.setItem('mq_totalQuizzes', state.totalQuizzes);
+  localStorage.setItem('mq_perfect', state.perfectScores);
+  
+  checkBadges();
+  
+  const materiList = MATERI_CONFIG[state.jenjang];
+  const materiInfo = materiList.find(m => m.id === state.materi);
+  document.getElementById('resultSub').textContent = `${materiInfo.name} • ${state.jenjang.toUpperCase()}`;
+  
+  let emoji, title, message;
+  if (pct === 100) { emoji = '🏆'; title = 'SEMPURNA!'; message = 'Luar biasa! Kamu menguasai materinya!'; launchConfetti(); }
+  else if (pct >= 80) { emoji = '🌟'; title = 'HEBAT!'; message = 'Kamu sangat pintar!'; launchConfetti(); }
+  else if (pct >= 60) { emoji = '👍'; title = 'BAGUS!'; message = 'Terus belajar ya!'; }
+  else if (pct >= 40) { emoji = '💪'; title = 'LUMAYAN!'; message = 'Ayo coba lagi!'; }
+  else { emoji = '📚'; title = 'SEMANGAT!'; message = 'Baca lagi materinya ya!'; }
+  
+  const timeStr = `${Math.floor(totalTime / 60)}:${String(totalTime % 60).padStart(2, '0')}`;
+  
+  const reviewHtml = state.answers.map((a, i) => {
+    const statusClass = a.isTimeout ? 'timeout' : (a.isCorrect ? 'correct' : 'wrong');
+    const statusText = a.isTimeout ? '⏰ Waktu Habis' : (a.isCorrect ? '✓ Benar' : '✗ Salah');
+    const stepsHtml = a.steps.map((s, j) => `
+      <div class="step-item">
+        <div class="step-num">${j + 1}</div>
+        <div class="step-text">${s}</div>
+      </div>
+    `).join('');
+    
+    let answerHtml = '';
+    if (a.type === 'mc') {
+      if (!a.isCorrect && !a.isTimeout) {
+        answerHtml += `<div>Jawabanmu: <span class="user">${a.selected}</span></div>`;
+      }
+      answerHtml += `<div>Jawaban benar: <span class="correct-ans">${a.correct}</span></div>`;
+    } else {
+      if (!a.isCorrect && !a.isTimeout) {
+        answerHtml += `<div>Jawabanmu: <span class="user">${a.selected}</span></div>`;
+      } else if (a.isTimeout) {
+        answerHtml += `<div>Tidak dijawab</div>`;
+      }
+      answerHtml += `<div>Jawaban benar: <span class="correct-ans">${a.correct}</span></div>`;
+    }
+    
+    return `
+      <div class="review-card ${statusClass}">
+        <div class="review-header">
+          <div class="review-qnum">Soal ${i + 1} ${a.isBonus ? '⭐' : ''}</div>
+          <div class="review-status ${statusClass}">${statusText}</div>
+        </div>
+        <div class="review-question">${a.question}</div>
+        <div class="review-answers">${answerHtml}</div>
+        <div class="steps-box" style="margin-top:10px">
+          <div class="steps-title">📖 Langkah Penyelesaian:</div>
+          ${stepsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('resultContent').innerHTML = `
+    <div class="result-card animate-pop">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-subtitle">${message}</div>
+      <div class="result-score">
+        <div class="big">${score}/${maxScore}</div>
+        <div class="label">Skor Kamu (${pct}%)</div>
+      </div>
+      <div class="result-stats">
+        <div class="result-stat correct">
+          <div class="num">${correct}</div>
+          <div class="lbl">✓ Benar</div>
+        </div>
+        <div class="result-stat wrong">
+          <div class="num">${wrong}</div>
+          <div class="lbl">✗ Salah</div>
+        </div>
+        ${timeout > 0 ? `
+          <div class="result-stat" style="background:#fef3c7">
+            <div class="num" style="color:#d97706">${timeout}</div>
+            <div class="lbl">⏰ Habis Waktu</div>
+          </div>
+        ` : ''}
+        <div class="result-stat time">
+          <div class="num">${timeStr}</div>
+          <div class="lbl">⏱️ Waktu</div>
+        </div>
+        <div class="result-stat streak">
+          <div class="num">${state.maxStreak}</div>
+          <div class="lbl">🔥 Streak</div>
+        </div>
+        <div class="result-stat xp">
+          <div class="num">+${xpEarned}</div>
+          <div class="lbl">⭐ XP</div>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#eef2ff,#fce7f3);padding:14px;border-radius:14px;margin-bottom:16px;text-align:left">
+        <div style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:4px">👨‍🏫 Guru</div>
+        <div style="font-size:14px;font-weight:800;color:#1e293b">${CONFIG.guru}</div>
+        <div style="font-size:12px;color:#64748b;font-weight:700;margin-top:8px;margin-bottom:4px">🏫 Sekolah</div>
+        <div style="font-size:14px;font-weight:800;color:#1e293b">${CONFIG.sekolah}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-secondary" onclick="startQuiz()">🔄 Ulangi Kuis</button>
+        <button class="btn btn-primary" onclick="goToSettings()">⚙️ Ubah Pengaturan</button>
+      </div>
+      <button class="btn btn-pink btn-block" style="margin-top:10px" onclick="goToJenjang()">🏠 Ganti Jenjang/Materi</button>
+    </div>
+    
+    <div style="margin-top:24px">
+      <div class="settings-title" style="color:white;text-shadow:0 2px 4px rgba(0,0,0,0.1)"><span class="emoji">📝</span> Rekap & Pembahasan</div>
+      ${reviewHtml}
+    </div>
+  `;
+  
+  showScreen('screen-result');
+  window.scrollTo(0, 0);
+}
+
+function checkBadges() {
+  const stats = {
+    totalQuizzes: state.totalQuizzes,
+    perfectScores: state.perfectScores,
+    xp: state.xp,
+    maxStreak: state.maxStreak
+  };
+  BADGES.forEach(b => {
+    if (!state.earnedBadges.includes(b.id) && b.check(stats)) {
+      state.earnedBadges.push(b.id);
+      localStorage.setItem('mq_badges', JSON.stringify(state.earnedBadges));
+      showAchievement(b.emoji, b.name, 'Penghargaan Baru!');
+    }
+  });
+}
+
+function showAchievement(emoji, name, sub) {
+  const popup = document.getElementById('achievementPopup');
+  document.getElementById('achEmoji').textContent = emoji;
+  document.getElementById('achText').textContent = name;
+  document.getElementById('achSub').textContent = sub;
+  popup.classList.add('show');
+  setTimeout(() => popup.classList.remove('show'), 3500);
+}
+
+function renderBadges() {
+  const stats = {
+    totalQuizzes: state.totalQuizzes,
+    perfectScores: state.perfectScores,
+    xp: state.xp,
+    maxStreak: parseInt(localStorage.getItem('mq_maxStreak') || '0')
+  };
+  document.getElementById('badgesGrid').innerHTML = BADGES.map(b => {
+    const earned = state.earnedBadges.includes(b.id);
+    return `
+      <div class="badge-item ${earned ? 'earned' : 'locked'}">
+        <span class="emoji">${b.emoji}</span>
+        <div class="name">${b.name}</div>
+        <div class="req">${b.req}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateXPDisplay() {
+  const level = getLevel(state.xp);
+  ['homeXP', 'materiXP', 'settingsXP', 'quizXP'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = state.xp;
+  });
+  const lvlEl = document.getElementById('homeLevel');
+  if (lvlEl) lvlEl.textContent = level;
+}
+
+function launchConfetti() {
+  const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#ef4444'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (6 + Math.random() * 8) + 'px';
+    c.style.height = c.style.width;
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+
+// Save max streak
+const origShowResult = showResult;
+const _origShowResult = showResult;
+
+// ============ INIT ============
+window.addEventListener('load', () => {
+  updateXPDisplay();
+  renderBadges();
+});
+
+// Save max streak on result
+const originalShowResult = showResult;
+showResult = function() {
+  const currentMax = parseInt(localStorage.getItem('mq_maxStreak') || '0');
+  if (state.maxStreak > currentMax) {
+    localStorage.setItem('mq_maxStreak', state.maxStreak);
+  }
+  originalShowResult();
+};
+</script>
+
+</body>
+</html>
