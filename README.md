@@ -277,6 +277,8 @@ Semua soal **dihasilkan secara dinamis** oleh 9 fungsi generator:
 - 👩‍🏫 Guru sebagai media kuis di kelas (bisa ubah `CONFIG` untuk nama guru & sekolah)
 - 👨‍👩‍👧 Orang tua untuk mendampingi belajar di rumah
 
+
+## MIT License
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://lbesson.mit-license.org/) [![GitHub](https://badgen.net/badge/icon/github?icon=github&label)](https://github.com)
 
 ## Credit
