@@ -20,7 +20,7 @@
 Splash → Jenjang → Materi → Pengaturan → Kuis → Hasil
 
 
-### 1. 🎬 Layar Splash (Pembuka)
+### 🎬 Layar Splash (Pembuka)
 - Emoji animasi: 🧮
 - Judul: **MathQuest** (gradient indigo → pink → amber)
 - Tagline: *Petualangan Matematika Interaktif 🚀*
@@ -30,7 +30,7 @@ Splash → Jenjang → Materi → Pengaturan → Kuis → Hasil
 - Tombol utama: **🚀 MULAI PETUALANGAN**
 - Latar: gradient animasi pelangi (rainbow) dengan efek blob dekoratif
 
-### 2. 🎓 Layar Pilih Jenjang
+### 🎓 Layar Pilih Jenjang
 Tiga kartu jenjang dengan warna khas:
 
 | Jenjang | Emoji | Warna Latar | Keterangan |
@@ -45,7 +45,7 @@ Header menampilkan:
 - Badge Level: `Lv 1`
 - Tombol: **🏆 Pencapaian Saya** (modal badges)
 
-### 3. 📚 Layar Pilih Materi
+### 📚 Layar Pilih Materi
 Grid kartu materi sesuai jenjang yang dipilih.
 
 #### 🌱 SD — 3 Materi
@@ -69,7 +69,7 @@ Grid kartu materi sesuai jenjang yang dipilih.
 | `quadratic` | 📊 | Persamaan Kuadrat | Fungsi kuadrat & akar |
 | `trigonometry` | 📐 | Trigonometri | Sin, cos, tan |
 
-### 4. ⚙️ Layar Pengaturan Kuis
+### ⚙️ Layar Pengaturan Kuis
 Tiga grup pengaturan dengan tombol pilihan (chip):
 
 | Pengaturan | Opsi | Default |
@@ -80,7 +80,7 @@ Tiga grup pengaturan dengan tombol pilihan (chip):
 
 Tombol aksi: **🚀 MULAI KUIS**
 
-### 5. 📝 Layar Kuis (Quiz)
+### 📝 Layar Kuis (Quiz)
 
 #### Header Kuis
 - Judul materi + subjudul "Soal X dari Y"
@@ -115,7 +115,7 @@ Setelah menjawab, tampil:
 - Tombol: **Soal Berikutnya →** atau **🏆 Lihat Hasil** (soal terakhir)
 - Tombol keluar: konfirmasi "Yakin ingin keluar dari kuis?"
 
-### 6. 🏆 Layar Hasil (Result)
+### 🏆 Layar Hasil (Result)
 
 #### Kartu Hasil Utama
 - Emoji besar (🏆/🌟/👍/💪/📚) sesuai persentase
