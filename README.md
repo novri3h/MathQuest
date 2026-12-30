@@ -1,5 +1,8 @@
 # 🧮 MathQuest — Petualangan Matematika Interaktif
 
+<img width="958" height="485" alt="Screenshot 2026-12-30 210223" src="https://github.com/user-attachments/assets/810b9580-2d93-4d67-b31a-561241547d72" />
+
+
 > Aplikasi kuis matematika adaptif untuk SD, SMP, dan SMA dengan sistem XP, streak, bonus soal, dan 9 penghargaan (badges). Soal dihasilkan secara dinamis dengan langkah penyelesaian lengkap.
 
 🔗 **Live Demo:** https://novri3h.github.io/MathQuest/
